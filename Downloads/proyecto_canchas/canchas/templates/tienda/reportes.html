@@ -1,0 +1,11 @@
+{% extends 'app.html' %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Reportes</h1></div>
+<form method="get" class="formulario">
+  {% if form.non_field_errors %}<div class="aviso aviso-error">{{ form.non_field_errors|join:' ' }}</div>{% endif %}
+  {% for campo in form %}<div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% for e in campo.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>{% endfor %}
+  <div class="atajos"><button type="button" class="btn-enlace" data-rango="semana">Esta semana</button><button type="button" class="btn-enlace" data-rango="mes">Este mes</button></div>
+  <div class="botonera"><button class="btn btn-primario">Exportar reporte</button></div>
+</form>
+{% endblock %}

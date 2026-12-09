@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block cuerpo %}
+<div class="layout">
+  <aside class="lateral" id="lateral">
+    <div class="marca">{{ NOMBRE_LIGA }}<small>Administración</small></div>
+    <button class="btn-menu" type="button" data-menu>Menú</button>
+    <nav class="menu">
+      {% if user.es_admin %}
+        <h6>Torneo</h6>
+        <a href="{% url 'liga:tablero' %}" class="{% activo 'tablero' %}">Tablero</a>
+        <a href="{% url 'liga:rol' %}" class="{% activo 'rol' 'generar_rol' 'partido_editar' 'cedula' %}">Rol de juegos</a>
+        <a href="{% url 'liga:tabla' %}" class="{% activo 'tabla' %}">Tabla de posiciones</a>
+        <a href="{% url 'liga:sanciones' %}" class="{% activo 'sanciones' %}">Sanciones</a>
+        <h6>Registros</h6>
+        <a href="{% url 'liga:equipos' %}" class="{% activo 'equipos' 'equipo_nuevo' 'equipo_detalle' 'equipo_editar' 'jugador_nuevo' 'jugador_editar' %}">Equipos y jugadores</a>
+        <a href="{% url 'liga:canchas' %}" class="{% activo 'canchas' 'cancha_nueva' 'cancha_editar' 'cancha_disponibilidad' %}">Canchas</a>
+        <a href="{% url 'liga:personal' %}" class="{% activo 'personal' 'personal_nuevo' 'personal_editar' %}">Árbitros y cronos</a>
+        <a href="{% url 'cuentas:usuarios' %}" class="{% activo 'usuarios' 'usuario_nuevo' 'usuario_editar' %}">Usuarios</a>
+      {% endif %}
+      {% if user.es_admin or user.es_tienda %}
+        <h6>Tienda</h6>
+        <a href="{% url 'tienda:pos' %}" class="{% activo 'pos' 'ticket' %}">Cobrar</a>
+        <a href="{% url 'tienda:caja' %}" class="{% activo 'caja' %}">Caja del día</a>
+        <a href="{% url 'tienda:rentas' %}" class="{% activo 'rentas' %}">Rentas pendientes</a>
+        <a href="{% url 'tienda:inventario' %}" class="{% activo 'inventario' 'producto_nuevo' 'producto_editar' %}">Inventario</a>
+        <a href="{% url 'tienda:reportes' %}" class="{% activo 'reportes' %}">Reportes</a>
+      {% endif %}
+      {% if user.es_tienda %}
+        <h6>Torneo</h6>
+        <a href="{% url 'liga:rol' %}" class="{% activo 'rol' %}">Rol de juegos</a>
+        <a href="{% url 'liga:tabla' %}" class="{% activo 'tabla' %}">Tabla de posiciones</a>
+      {% endif %}
+      {% if user.es_delegado %}
+        <h6>Mi equipo</h6>
+        <a href="{% url 'liga:portal' %}" class="{% activo 'portal' 'jugador_nuevo' 'jugador_editar' %}">Jugadores y dorsales</a>
+        <a href="{% url 'liga:rol' %}" class="{% activo 'rol' %}">Rol de juegos</a>
+        <a href="{% url 'liga:tabla' %}" class="{% activo 'tabla' %}">Tabla de posiciones</a>
+        <a href="{% url 'liga:sanciones' %}" class="{% activo 'sanciones' %}">Sanciones</a>
+      {% endif %}
+    </nav>
+    <div class="sesion">
+      <strong>{{ user.nombre }}</strong>
+      <span>{{ user.get_rol_display }}</span>
+      <form method="post" action="{% url 'cuentas:logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+    </div>
+  </aside>
+  <main class="contenido">
+    {% for m in messages %}<div class="aviso aviso-{{ m.level_tag }}">{{ m }}</div>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

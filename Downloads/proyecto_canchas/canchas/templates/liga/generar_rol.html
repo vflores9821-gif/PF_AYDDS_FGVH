@@ -1,0 +1,19 @@
+{% extends 'app.html' %}
+{% block titulo %}Generar rol{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Generar rol semanal</h1></div>
+<p class="ayuda">Se programa una jornada por semana con todos contra todos, sin repetir enfrentamientos ni empalmar canchas y horarios.
+  Hoy hay <b>{{ n_equipos }}</b> equipos activos y <b>{{ n_canchas }}</b> canchas disponibles.</p>
+{% if actual %}
+  {% if actual_con_resultados %}<div class="aviso aviso-warning">«{{ actual.nombre }}» ya tiene resultados: se conservará como historial y el nuevo rol pasará a ser el vigente.</div>
+  {% else %}<div class="aviso aviso-warning">«{{ actual.nombre }}» no tiene resultados capturados: será reemplazado por el nuevo rol.</div>{% endif %}
+{% endif %}
+<form method="post" class="formulario" data-confirm="¿Generar el rol? Se calculará un calendario nuevo de forma aleatoria." novalidate>
+  {% csrf_token %}
+  {% for campo in form %}
+  <div class="campo {% if campo.errors %}con-error{% endif %}"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}
+    {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{% for e in campo.errors %}<span class="error">{{ e }}</span>{% endfor %}</div>
+  {% endfor %}
+  <div class="botonera"><button class="btn btn-primario">Generar rol</button><a class="btn" href="{% url 'liga:tablero' %}">Cancelar</a></div>
+</form>
+{% endblock %}

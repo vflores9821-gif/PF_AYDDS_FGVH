@@ -1,0 +1,20 @@
+{% extends 'app.html' %}
+{% block titulo %}Tabla de posiciones{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Tabla de posiciones</h1></div>
+{% if not torneo %}<p class="vacio">Aún no hay torneo en curso.</p>{% else %}
+<p class="ayuda">{{ torneo.nombre }} · 3 puntos por victoria, 1 por empate.</p>
+<div class="tabla-scroll"><table class="tabla posiciones">
+  <thead><tr><th>#</th><th>Equipo</th><th class="num">PJ</th><th class="num">PG</th><th class="num">PE</th><th class="num">PP</th><th class="num">GF</th><th class="num">GC</th><th class="num">DIF</th><th class="num">Pts</th></tr></thead>
+  <tbody>{% for f in filas %}
+    <tr {% if user.es_delegado and user.equipo.pk == f.equipo.pk %}class="mio"{% endif %}><td>{{ f.pos }}</td><td><b>{{ f.equipo.nombre }}</b></td>
+      <td class="num">{{ f.pj }}</td><td class="num">{{ f.pg }}</td><td class="num">{{ f.pe }}</td><td class="num">{{ f.pp }}</td>
+      <td class="num">{{ f.gf }}</td><td class="num">{{ f.gc }}</td><td class="num">{{ f.dif }}</td><td class="num pts">{{ f.pts }}</td></tr>
+  {% endfor %}</tbody></table></div>
+<h2>Goleo individual</h2>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Jugador</th><th>Equipo</th><th class="num">Goles</th></tr></thead>
+  <tbody>{% for g in goleadores %}<tr><td>#{{ g.jugador__dorsal }} {{ g.jugador__nombre }}</td><td>{{ g.jugador__equipo__nombre }}</td><td class="num">{{ g.total }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="vacio">Aún no se capturan goles.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

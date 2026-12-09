@@ -1,0 +1,25 @@
+{% extends 'app.html' %}
+{% block titulo %}Mi equipo{% endblock %}
+{% block contenido %}
+{% if not equipo %}
+<div class="cabecera"><h1>Mi equipo</h1></div>
+<p class="vacio">Todavía no tienes un equipo asignado. Pide al administrador de canchas que te registre como delegado de tu equipo.</p>
+{% else %}
+<div class="cabecera"><h1>{{ equipo.nombre }}</h1>
+  {% if equipo.activo %}{% if jugadores|length < maximo %}<a class="btn btn-primario" href="{% url 'liga:jugador_nuevo' equipo.pk %}">Agregar jugador</a>{% endif %}{% endif %}</div>
+{% if not equipo.activo %}<div class="aviso aviso-warning">Tu equipo está dado de baja del torneo. Contacta al administrador.</div>{% endif %}
+<div class="cupo"><div class="cupo-barra" style="width: {% widthratio jugadores|length maximo 100 %}%"></div></div>
+<p class="ayuda"><b>{{ jugadores|length }} de {{ maximo }}</b> jugadores registrados.
+  {% if jugadores|length >= maximo %}Ya no hay plazas disponibles.{% else %}Te quedan {{ equipo.plazas }} plaza{{ equipo.plazas|pluralize }}.{% endif %}</p>
+{% if jornada_sanciones %}<div class="aviso aviso-warning">Hay jugadores suspendidos para la jornada {{ jornada_sanciones.numero }}; aparecen marcados en la lista.</div>{% endif %}
+{% include 'liga/_plantilla_jugadores.html' %}
+
+<h2>Próximos partidos</h2>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Jornada</th><th>Fecha</th><th>Hora</th><th>Cancha</th><th>Rival</th></tr></thead>
+  <tbody>{% for p in proximos %}
+    <tr><td>{{ p.jornada.numero }}</td><td>{{ p.fecha|date:"D j M" }}</td><td>{{ p.hora|time:"H:i" }}</td><td>{{ p.cancha }}</td>
+      <td>{% if p.local_id == equipo.pk %}{{ p.visitante }}{% else %}{{ p.local }}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Sin partidos programados por ahora.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

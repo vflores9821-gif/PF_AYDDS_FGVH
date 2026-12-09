@@ -1,0 +1,19 @@
+{% extends 'app.html' %}
+{% load ui %}
+{% block titulo %}Caja del día{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Caja del día</h1></div>
+<form method="get" class="filtros"><label>Día <input type="date" name="fecha" value="{{ dia|date:'Y-m-d' }}"></label><button class="btn">Ver</button></form>
+<div class="resumen">
+  <div><b>{{ total|pesos }}</b><span>ingresos del día</span></div>
+  {% for k, v in por_pago.items %}<div><b>{{ v|pesos }}</b><span>{{ k|lower }}</span></div>{% endfor %}
+</div>
+{% if por_tipo %}<p class="ayuda">{% for k, v in por_tipo.items %}{{ k }}: <b>{{ v|pesos }}</b>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Folio</th><th>Hora</th><th>A nombre de</th><th>Detalle</th><th>Pago</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for v in ventas %}
+    <tr><td><a href="{% url 'tienda:ticket' v.pk %}">{{ v.folio }}</a></td><td>{{ v.fecha|time:"H:i" }}</td><td>{{ v.a_nombre_de }}</td>
+      <td>{% for l in v.lineas.all %}{{ l.cantidad }}× {{ l.descripcion }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ v.get_forma_pago_display }}</td><td class="num">{{ v.total|pesos }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="vacio">Sin movimientos en este día.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

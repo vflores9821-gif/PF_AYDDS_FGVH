@@ -1,0 +1,14 @@
+{% extends 'app.html' %}
+{% block titulo %}Rentas pendientes{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Rentas pendientes de devolución</h1></div>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Equipo</th><th class="num">Pendientes</th><th></th></tr></thead>
+  <tbody>{% for l in pendientes %}
+    <tr><td><a href="{% url 'tienda:ticket' l.venta_id %}">{{ l.venta.folio }}</a></td><td>{{ l.venta.fecha|date:"d/m H:i" }}</td>
+      <td>{{ l.venta.a_nombre_de }}</td><td>{{ l.descripcion }}</td><td class="num">{{ l.pendientes }}</td>
+      <td><form method="post" action="{% url 'tienda:devolver' l.pk %}" class="en-linea">{% csrf_token %}
+        <input type="number" name="cantidad" min="1" max="{{ l.pendientes }}" value="{{ l.pendientes }}" class="corto">
+        <button class="btn">Recibir</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="vacio">No hay equipo pendiente de devolver.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

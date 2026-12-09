@@ -1,0 +1,18 @@
+{% extends 'app.html' %}
+{% block titulo %}Canchas{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Canchas</h1><a class="btn btn-primario" href="{% url 'liga:cancha_nueva' %}">Nueva cancha</a></div>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Cancha</th><th>Estado</th><th>Horario</th><th>Notas</th><th></th></tr></thead>
+  <tbody>{% for c in canchas %}
+    <tr><td><b>{{ c.nombre }}</b></td>
+      <td><span class="chip {% if c.disponible %}chip-ok{% else %}chip-mant{% endif %}">{{ c.get_estado_display }}</span></td>
+      <td>{{ c.hora_apertura|time:"H:i" }} – {{ c.hora_cierre|time:"H:i" }}</td><td>{{ c.notas|default:"—" }}</td>
+      <td class="acciones-fila">
+        <a href="{% url 'liga:cancha_disponibilidad' c.pk %}">Horarios</a>
+        <a href="{% url 'liga:cancha_editar' c.pk %}">Editar</a>
+        <form method="post" action="{% url 'liga:cancha_estado' c.pk %}">{% csrf_token %}<input type="hidden" name="volver" value="liga:canchas">
+          <button class="btn-enlace">{% if c.disponible %}Mantenimiento{% else %}Habilitar{% endif %}</button></form>
+        <a class="peligro" href="{% url 'liga:cancha_eliminar' c.pk %}">Eliminar</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'app.html' %}
+{% load ui %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Inventario</h1><a class="btn btn-primario" href="{% url 'tienda:producto_nuevo' %}">Nuevo artículo</a></div>
+<form method="get" class="filtros">
+  <input type="search" name="q" value="{{ q }}" placeholder="Buscar artículo">
+  <select name="tipo"><option value="">Todo</option>{% for v, n in tipos %}<option value="{{ v }}" {% if v == tipo %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <button class="btn">Filtrar</button></form>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Artículo</th><th>Tipo</th><th class="num">Precio</th><th class="num">Existencias</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in productos %}
+    <tr class="{% if not p.activo %}baja{% endif %}"><td>{{ p.nombre }}</td><td>{{ p.get_tipo_display }}</td><td class="num">{{ p.precio|pesos }}</td>
+      <td class="num">{% if p.controla_stock %}{{ p.existencias }}{% if p.bajo %} <span class="chip chip-mant">bajo</span>{% endif %}{% else %}—{% endif %}</td>
+      <td>{% if p.activo %}Disponible{% else %}De baja{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'tienda:producto_editar' p.pk %}">Editar</a>
+        <form method="post" action="{% url 'tienda:producto_baja' p.pk %}">{% csrf_token %}<button class="btn-enlace">{% if p.activo %}Dar de baja{% else %}Reactivar{% endif %}</button></form>
+        <a class="peligro" href="{% url 'tienda:producto_eliminar' p.pk %}">Eliminar</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="vacio">No hay artículos con ese filtro.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

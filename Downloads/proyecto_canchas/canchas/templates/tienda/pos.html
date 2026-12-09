@@ -1,0 +1,31 @@
+{% extends 'app.html' %}
+{% load static %}
+{% block titulo %}Cobrar{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Cobrar</h1></div>
+<div class="pos">
+  <section class="pos-catalogo">
+    <div class="pestanas" id="pos-tabs">
+      <a href="#" data-tipo="VENTA" class="activa">Productos</a>
+      <a href="#" data-tipo="RENTA">Rentas</a>
+      <a href="#" data-tipo="SERVICIO">Cobros</a>
+    </div>
+    <div class="pos-grid" id="pos-grid"></div>
+  </section>
+  <form method="post" class="pos-ticket" id="pos-form">
+    {% csrf_token %}
+    <h2>Ticket</h2>
+    <div id="pos-lineas" class="pos-lineas"><p class="suave">Toca un artículo para agregarlo.</p></div>
+    <div class="pos-total"><span>Total</span><b id="pos-total">$0.00</b></div>
+    <div class="campo"><label for="id_equipo">Equipo</label>
+      <select name="equipo" id="id_equipo"><option value="">— Sin equipo —</option>{% for e in equipos %}<option value="{{ e.pk }}">{{ e.nombre }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="id_cliente">Nombre del cliente (opcional)</label><input type="text" name="cliente" id="id_cliente" maxlength="80"></div>
+    <div class="campo"><label for="id_pago">Forma de pago</label>
+      <select name="forma_pago" id="id_pago">{% for v, n in pagos %}<option value="{{ v }}">{{ n }}</option>{% endfor %}</select></div>
+    <input type="hidden" name="carrito" id="pos-carrito" value="[]">
+    <button class="btn btn-primario ancho" id="pos-cobrar" disabled>Cobrar e imprimir ticket</button>
+  </form>
+</div>
+{{ catalogo|json_script:"catalogo" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pos.js' %}"></script>{% endblock %}

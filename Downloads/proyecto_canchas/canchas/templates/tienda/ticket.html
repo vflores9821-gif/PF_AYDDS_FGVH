@@ -1,0 +1,16 @@
+{% extends 'app.html' %}
+{% load ui %}
+{% block titulo %}Ticket {{ venta.folio }}{% endblock %}
+{% block contenido %}
+<div class="cabecera no-imprimir"><h1>Comprobante</h1>
+  <div class="botonera"><button class="btn btn-primario" onclick="window.print()">Imprimir</button><a class="btn" href="{% url 'tienda:pos' %}">Nuevo cobro</a></div></div>
+<article class="ticket">
+  <h2>{{ NOMBRE_LIGA }}</h2>
+  <p>Folio <b>{{ venta.folio }}</b><br>{{ venta.fecha|date:"d/m/Y H:i" }}<br>Atendió: {{ venta.cajero.nombre }}<br>A nombre de: {{ venta.a_nombre_de }}</p>
+  <table>{% for l in venta.lineas.all %}
+    <tr><td>{{ l.cantidad }} × {{ l.descripcion }}{% if l.tipo == 'RENTA' %} <small>(renta)</small>{% endif %}</td><td class="num">{{ l.subtotal|pesos }}</td></tr>{% endfor %}
+    <tr class="total"><td>Total</td><td class="num">{{ venta.total|pesos }}</td></tr></table>
+  <p>Pago: {{ venta.get_forma_pago_display }}</p>
+  <p class="suave">Las rentas deben devolverse al terminar el partido.</p>
+</article>
+{% endblock %}

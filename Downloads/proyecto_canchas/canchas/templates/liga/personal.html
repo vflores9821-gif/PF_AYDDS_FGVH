@@ -1,0 +1,12 @@
+{% extends 'app.html' %}
+{% block titulo %}Árbitros y cronos{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Árbitros y cronometristas</h1><a class="btn btn-primario" href="{% url 'liga:personal_nuevo' %}">Agregar</a></div>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Nombre</th><th>Función</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for p in personal %}
+    <tr><td>{{ p.nombre }}</td><td>{{ p.get_tipo_display }}</td><td>{{ p.telefono|default:"—" }}</td>
+      <td>{% if p.activo %}<span class="chip chip-ok">Activo</span>{% else %}<span class="chip chip-mant">Inactivo</span>{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'liga:personal_editar' p.pk %}">Editar</a><a class="peligro" href="{% url 'liga:personal_eliminar' p.pk %}">Eliminar</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Aún no hay personal registrado.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

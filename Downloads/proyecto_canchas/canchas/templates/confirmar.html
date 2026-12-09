@@ -1,0 +1,10 @@
+{% extends 'app.html' %}
+{% block titulo %}Confirmar{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Confirmar</h1></div>
+<p>{{ mensaje }}</p>
+<form method="post" class="botonera">{% csrf_token %}
+  <button type="submit" class="btn btn-peligro">Sí, continuar</button>
+  {% if cancelar %}<a class="btn" href="{% url cancelar %}">Cancelar</a>{% else %}<a class="btn" href="{{ cancelar_url }}">Cancelar</a>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'app.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Usuarios</h1>
+  <a class="btn btn-primario" href="{% url 'cuentas:usuario_nuevo' %}">Registrar usuario</a></div>
+<form method="get" class="filtros">
+  <input type="search" name="q" value="{{ q }}" placeholder="Buscar por ID o nombre" autofocus>
+  <select name="rol"><option value="">Todos los roles</option>
+    {% for v, n in roles %}<option value="{{ v }}" {% if v == rol %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <button class="btn">Buscar</button>
+  {% if q or rol %}<a class="btn-enlace" href="{% url 'cuentas:usuarios' %}">Quitar filtros</a>{% endif %}
+</form>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for u in usuarios %}
+    <tr><td>{{ u.codigo }}</td><td>{{ u.nombre }}</td><td>{{ u.email }}</td><td>{{ u.telefono|default:"—" }}</td>
+      <td>{{ u.get_rol_display }}</td>
+      <td>{% if u.is_active %}<span class="chip chip-ok">Activo</span>{% else %}<span class="chip chip-mant">Inactivo</span>{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'cuentas:usuario_editar' u.pk %}">Editar</a>
+        {% if u.pk != user.pk and not u.is_superuser %}<a class="peligro" href="{% url 'cuentas:usuario_eliminar' u.pk %}">Eliminar</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="vacio">No hay usuarios que coincidan con la búsqueda.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

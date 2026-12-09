@@ -1,0 +1,30 @@
+{% extends 'app.html' %}
+{% block titulo %}Rol de juegos{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Rol de juegos</h1>
+  {% if user.es_admin %}<a class="btn btn-primario" href="{% url 'liga:generar_rol' %}">Generar rol semanal</a>{% endif %}</div>
+{% if not torneo %}
+<p class="vacio">Aún no se ha generado el rol del torneo.</p>
+{% else %}
+<p class="ayuda">{{ torneo.nombre }}</p>
+<div class="pestanas">{% for j in jornadas %}<a href="?j={{ j.numero }}" class="{% if jornada and j.pk == jornada.pk %}activa{% endif %}{% if j.cerrada %} cerrada{% endif %}">J{{ j.numero }}</a>{% endfor %}</div>
+{% if jornada %}
+<div class="subcabecera"><h2>Jornada {{ jornada.numero }} · {{ jornada.fecha|date:"l j \d\e F" }}</h2>
+  {% if jornada.cerrada %}<span class="chip chip-mant">Cerrada</span>{% endif %}
+  {% if user.es_admin %}
+    {% if jornada.cerrada %}<form method="post" action="{% url 'liga:jornada_reabrir' jornada.pk %}">{% csrf_token %}<button class="btn-enlace">Reabrir</button></form>
+    {% else %}<form method="post" action="{% url 'liga:jornada_cerrar' jornada.pk %}" data-confirm="¿Cerrar la jornada {{ jornada.numero }}?">{% csrf_token %}<button class="btn">Cerrar jornada</button></form>{% endif %}
+  {% endif %}</div>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Día y hora</th><th>Cancha</th><th>Local</th><th class="centro">Marcador</th><th>Visitante</th><th>Árbitro</th><th>Crono</th>{% if user.es_admin %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for p in partidos %}
+    <tr class="{% if mi_equipo_id == p.local_id or mi_equipo_id == p.visitante_id %}mio{% endif %}">
+      <td>{{ p.fecha|date:"D j" }} · {{ p.hora|time:"H:i" }}</td><td>{{ p.cancha }}</td><td>{{ p.local }}</td>
+      <td class="centro marcador-celda">{{ p.marcador }}</td><td>{{ p.visitante }}</td>
+      <td>{{ p.arbitro|default:"—" }}</td><td>{{ p.crono|default:"—" }}</td>
+      {% if user.es_admin %}<td class="acciones-fila">
+        {% if not p.jugado %}<a href="{% url 'liga:partido_editar' p.pk %}">Programar</a>{% endif %}
+        <a href="{% url 'liga:cedula' p.pk %}">{% if p.jugado %}Ver cédula{% else %}Capturar cédula{% endif %}</a></td>{% endif %}</tr>
+  {% endfor %}</tbody></table></div>
+{% endif %}{% endif %}
+{% endblock %}

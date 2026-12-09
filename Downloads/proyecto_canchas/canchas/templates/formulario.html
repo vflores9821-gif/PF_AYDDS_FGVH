@@ -1,0 +1,23 @@
+{% extends 'app.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>{{ titulo }}</h1></div>
+{% if ayuda %}<p class="ayuda">{{ ayuda }}</p>{% endif %}
+<form method="post" class="formulario" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="aviso aviso-error">{{ form.non_field_errors|join:' ' }}</div>{% endif %}
+  {% for campo in form %}
+  <div class="campo {% if campo.errors %}con-error{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<i title="obligatorio">*</i>{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+    {% for e in campo.errors %}<span class="error">{{ e }}</span>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="botonera">
+    <button type="submit" class="btn btn-primario">{{ boton|default:'Guardar' }}</button>
+    {% if cancelar %}<a class="btn" href="{% url cancelar %}">Cancelar</a>
+    {% elif cancelar_url %}<a class="btn" href="{{ cancelar_url }}">Cancelar</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

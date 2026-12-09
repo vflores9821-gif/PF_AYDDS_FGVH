@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titulo %}Acceso{% endblock %}
+{% block cuerpo %}
+<div class="acceso">
+  <div class="acceso-caja">
+    <div class="acceso-pitch" aria-hidden="true"></div>
+    <h1>{{ NOMBRE_LIGA }}</h1>
+    <p class="ayuda">Entra con tu ID, usuario o correo.</p>
+    <form method="post" class="formulario" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}<div class="aviso aviso-error">{{ form.non_field_errors|join:' ' }}{% if not form.non_field_errors %}Escribe tu ID y tu contraseña.{% endif %}</div>{% endif %}
+      <div class="campo"><label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>{{ form.username }}</div>
+      <div class="campo"><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primario ancho">Entrar</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'app.html' %}
+{% block titulo %}{{ equipo.nombre }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>{{ equipo.nombre }}</h1>
+  <div class="botonera"><a class="btn" href="{% url 'liga:equipo_editar' equipo.pk %}">Editar equipo</a>
+  {% if jugadores|length < maximo %}<a class="btn btn-primario" href="{% url 'liga:jugador_nuevo' equipo.pk %}">Agregar jugador</a>{% endif %}</div></div>
+<p class="ayuda">Delegado: <b>{{ equipo.delegado.nombre }}</b> · Jugadores: <b>{{ jugadores|length }} de {{ maximo }}</b></p>
+{% include 'liga/_plantilla_jugadores.html' %}
+{% endblock %}

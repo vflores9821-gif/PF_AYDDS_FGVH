@@ -1,0 +1,38 @@
+{% extends 'app.html' %}
+{% block titulo %}Cédula{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Cédula arbitral</h1><a class="btn" href="{% url 'liga:rol' %}?j={{ partido.jornada.numero }}">Volver al rol</a></div>
+<p class="ayuda">Jornada {{ partido.jornada.numero }} · {{ partido.fecha|date:"j \d\e F" }} · {{ partido.hora|time:"H:i" }} · {{ partido.cancha }}</p>
+{% if bloqueada %}<div class="aviso aviso-warning">La jornada está cerrada. Reábrela desde el rol de juegos para corregir esta cédula.</div>{% endif %}
+{% if sancionados %}<div class="aviso aviso-warning"><b>Jugadores suspendidos en esta jornada:</b>
+  {% for j, motivo in sancionados %}{{ j.equipo }} #{{ j.dorsal }} {{ j.nombre }} ({{ motivo }}){% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+<form method="post" novalidate {% if not bloqueada %}class="cedula"{% endif %}>
+  {% csrf_token %}
+  <div class="marcador-caja">
+    <div><label>{{ partido.local }}</label>{{ form.goles_local }}{{ form.goles_local.errors }}</div>
+    <span>—</span>
+    <div><label>{{ partido.visitante }}</label>{{ form.goles_visitante }}{{ form.goles_visitante.errors }}</div>
+  </div>
+
+  <div class="dos-col">
+  <section><h2>Goleadores</h2>
+    {{ goles.management_form }}
+    <table class="tabla" data-formset="goles"><thead><tr><th>Jugador</th><th>Goles</th><th>Quitar</th></tr></thead><tbody>
+      {% for f in goles.forms %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{% for c in f.visible_fields %}<td>{{ c }}{{ c.errors }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table>
+    <template data-vacio="goles"><tr>{% for h in goles.empty_form.hidden_fields %}{{ h }}{% endfor %}{% for c in goles.empty_form.visible_fields %}<td>{{ c }}</td>{% endfor %}</tr></template>
+    {% if not bloqueada %}<button type="button" class="btn-enlace" data-agregar="goles">+ Agregar renglón</button>{% endif %}
+  </section>
+  <section><h2>Tarjetas</h2>
+    {{ tarjetas.management_form }}
+    <table class="tabla" data-formset="tarjetas"><thead><tr><th>Jugador</th><th>Tarjeta</th><th>Quitar</th></tr></thead><tbody>
+      {% for f in tarjetas.forms %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{% for c in f.visible_fields %}<td>{{ c }}{{ c.errors }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table>
+    <template data-vacio="tarjetas"><tr>{% for h in tarjetas.empty_form.hidden_fields %}{{ h }}{% endfor %}{% for c in tarjetas.empty_form.visible_fields %}<td>{{ c }}</td>{% endfor %}</tr></template>
+    {% if not bloqueada %}<button type="button" class="btn-enlace" data-agregar="tarjetas">+ Agregar renglón</button>{% endif %}
+    <p class="suave">Una roja directa, dos amarillas en el mismo partido o cada tres amarillas acumuladas suspenden al jugador en la siguiente jornada.</p>
+  </section>
+  </div>
+  {% if not bloqueada %}<div class="botonera"><button class="btn btn-primario">Guardar cédula</button></div>{% endif %}
+</form>
+{% endblock %}

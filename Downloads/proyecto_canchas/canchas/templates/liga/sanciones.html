@@ -1,0 +1,13 @@
+{% extends 'app.html' %}
+{% block titulo %}Sanciones{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Sanciones</h1></div>
+{% if not torneo %}<p class="vacio">Aún no hay torneo en curso.</p>{% else %}
+<div class="pestanas">{% for j in jornadas %}<a href="?j={{ j.numero }}" class="{% if jornada and j.pk == jornada.pk %}activa{% endif %}">J{{ j.numero }}</a>{% endfor %}</div>
+<p class="ayuda">Jugadores que no pueden jugar la <b>jornada {{ jornada.numero }}</b> por tarjetas de jornadas anteriores.</p>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Equipo</th><th>Jugador</th><th>Motivo</th></tr></thead>
+  <tbody>{% for j, motivo in lista %}<tr><td>{{ j.equipo }}</td><td>#{{ j.dorsal }} {{ j.nombre }}</td><td>{{ motivo }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="vacio">Sin jugadores suspendidos en esta jornada.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

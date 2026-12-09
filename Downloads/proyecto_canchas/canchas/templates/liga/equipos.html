@@ -1,0 +1,15 @@
+{% extends 'app.html' %}
+{% block titulo %}Equipos{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Equipos</h1><a class="btn btn-primario" href="{% url 'liga:equipo_nuevo' %}">Registrar equipo</a></div>
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Equipo</th><th>Delegado</th><th>Jugadores</th><th>Torneo</th><th></th></tr></thead>
+  <tbody>{% for e in equipos %}
+    <tr><td><a href="{% url 'liga:equipo_detalle' e.pk %}"><b>{{ e.nombre }}</b></a></td><td>{{ e.delegado.nombre }}</td>
+      <td>{{ e.n }} / {{ maximo }}</td>
+      <td>{% if e.activo %}<span class="chip chip-ok">De alta</span>{% else %}<span class="chip chip-mant">De baja</span>{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'liga:equipo_detalle' e.pk %}">Jugadores</a><a href="{% url 'liga:equipo_editar' e.pk %}">Editar</a>
+        <form method="post" action="{% url 'liga:equipo_alta_baja' e.pk %}">{% csrf_token %}<button class="btn-enlace">{% if e.activo %}Dar de baja{% else %}Dar de alta{% endif %}</button></form>
+        <a class="peligro" href="{% url 'liga:equipo_eliminar' e.pk %}">Eliminar</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Aún no hay equipos. Primero registra a sus delegados en Usuarios.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'app.html' %}
+{% block titulo %}{{ cancha }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>{{ cancha.nombre }} · horarios</h1><a class="btn" href="{% url 'liga:canchas' %}">Volver</a></div>
+<form method="get" class="filtros"><label>Día <input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}"></label><button class="btn">Ver</button></form>
+{% if not cancha.disponible %}<div class="aviso aviso-warning">Esta cancha está en mantenimiento: no se pueden programar partidos.</div>{% endif %}
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Hora ({{ duracion }} min)</th><th>Estado</th></tr></thead>
+  <tbody>{% for h in horas %}
+    <tr><td>{{ h.hora }}</td><td>{% if h.partido %}<b>Ocupada</b> · {{ h.partido.local }} vs {{ h.partido.visitante }}{% else %}<span class="libre">Libre</span>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% endblock %}

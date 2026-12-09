@@ -1,0 +1,49 @@
+{% extends 'app.html' %}
+{% block titulo %}Tablero{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>Tablero</h1>
+  <a class="btn btn-primario" href="{% url 'liga:generar_rol' %}">Generar rol semanal</a></div>
+
+<div class="resumen">
+  <div><b>{{ n_equipos }}</b><span>equipos en el torneo</span></div>
+  <div><b>{{ n_jugadores }}</b><span>jugadores registrados</span></div>
+  <div class="{% if sin_personal %}alerta{% endif %}"><b>{{ sin_personal }}</b><span>partidos sin árbitro o crono</span></div>
+  <div class="{% if cedulas_pendientes %}alerta{% endif %}"><b>{{ cedulas_pendientes }}</b><span>cédulas atrasadas</span></div>
+</div>
+
+<h2>Canchas · hoy {{ hoy|date:"l j \d\e F" }}</h2>
+<div class="canchas">
+  {% for c in canchas %}
+  <article class="cancha {% if not c.disponible %}mant{% endif %}">
+    <div class="pitch"></div>
+    <div class="cancha-cuerpo">
+      <header><h3>{{ c.nombre }}</h3>
+        <span class="chip {% if c.disponible %}chip-ok{% else %}chip-mant{% endif %}">{{ c.get_estado_display }}</span></header>
+      <p class="suave">{{ c.hora_apertura|time:"H:i" }} a {{ c.hora_cierre|time:"H:i" }}</p>
+      {% for p in c.partidos_hoy %}
+        <p class="mini"><b>{{ p.hora|time:"H:i" }}</b> {{ p.local }} vs {{ p.visitante }}</p>
+      {% empty %}<p class="mini suave">Sin partidos hoy.</p>{% endfor %}
+      <footer>
+        <a href="{% url 'liga:cancha_disponibilidad' c.pk %}">Horarios</a>
+        <form method="post" action="{% url 'liga:cancha_estado' c.pk %}">{% csrf_token %}
+          <button class="btn-enlace">{% if c.disponible %}Poner en mantenimiento{% else %}Habilitar{% endif %}</button></form>
+      </footer>
+    </div>
+  </article>
+  {% empty %}<p class="vacio">No hay canchas registradas. <a href="{% url 'liga:cancha_nueva' %}">Agregar una</a>.</p>{% endfor %}
+</div>
+
+<h2>{% if jornada %}Próxima jornada · J{{ jornada.numero }} · {{ jornada.fecha|date:"j \d\e F" }}{% else %}Rol de juegos{% endif %}</h2>
+{% if jornada %}
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Hora</th><th>Cancha</th><th>Partido</th><th>Árbitro</th><th>Crono</th><th></th></tr></thead>
+  <tbody>{% for p in partidos %}
+    <tr><td>{{ p.hora|time:"H:i" }}</td><td>{{ p.cancha }}</td><td>{{ p.local }} vs {{ p.visitante }}</td>
+      <td>{% if p.arbitro %}{{ p.arbitro }}{% else %}<span class="falta">Sin asignar</span>{% endif %}</td>
+      <td>{% if p.crono %}{{ p.crono }}{% else %}<span class="falta">Sin asignar</span>{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'liga:partido_editar' p.pk %}">Asignar</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}
+<p class="vacio">Todavía no hay rol generado. Usa «Generar rol semanal» para crear el calendario del torneo.</p>
+{% endif %}
+{% endblock %}

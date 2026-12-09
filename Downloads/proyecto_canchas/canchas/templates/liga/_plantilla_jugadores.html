@@ -1,0 +1,8 @@
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>#</th><th>Jugador</th><th>Identificación</th><th>Situación</th><th></th></tr></thead>
+  <tbody>{% for j in jugadores %}
+    <tr><td class="dorsal">{{ j.dorsal }}</td><td>{{ j.nombre }}</td>
+      <td>{% if j.identificacion %}<a href="{{ j.identificacion.url }}" target="_blank"><img class="miniatura" src="{{ j.identificacion.url }}" alt="ID de {{ j.nombre }}"></a>{% else %}<span class="falta">Sin imagen</span>{% endif %}</td>
+      <td>{% if j.sancion %}<span class="chip chip-roja">Suspendido · {{ j.sancion }}</span>{% else %}<span class="suave">Habilitado</span>{% endif %}</td>
+      <td class="acciones-fila"><a href="{% url 'liga:jugador_editar' j.pk %}">Editar</a><a class="peligro" href="{% url 'liga:jugador_eliminar' j.pk %}">Baja</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="vacio">Todavía no hay jugadores registrados.</td></tr>{% endfor %}</tbody></table></div>
